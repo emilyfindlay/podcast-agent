@@ -10,11 +10,20 @@ print("Podcast agent is starting...")
 feed_url = "https://feeds.simplecast.com/54nAGcIl"  # example podcast
 feed = feedparser.parse(feed_url)
 
-# STEP 2: Get latest episode
+# STEP 2: Check if feed worked
+if not feed.entries:
+    print("Error: Could not find any podcast episodes. Check the RSS feed URL.")
+    exit()
+
+# STEP 3: Get latest episode
 latest_episode = feed.entries[0]
 
 title = latest_episode.title
 description = latest_episode.summary
+
+print("\nLatest Episode:")
+print("Title:", title)
+print("Description:", description[:500])
 
 # send a prompt to AI
 response = client.responses.create(
