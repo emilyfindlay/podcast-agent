@@ -124,7 +124,11 @@ RULES:
 """
 )
 
+ai_summary = response.output_text
+
 print("\nAI Analysis:\n")
+print(ai_summary)
+
 
 # print the AI response
 print(response.output_text)
