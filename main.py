@@ -5,6 +5,7 @@ import feedparser
 client = OpenAI()
 
 print("Podcast agent is starting...")
+podcast_name = input("Enter the podcast name: ")
 
 # STEP 1: Get podcast feed
 feed_url = "https://feeds.simplecast.com/54nAGcIl"  # example podcast
