@@ -37,24 +37,28 @@ def search_podcasts(podcast_name):
 
     return data.get("results", [])
 
+
+def filter_valid_podcasts(results):
+    valid_podcasts = []
+
+    print("\nSearching for working podcasts...\n")
+
+    for podcast in results:
+        feed_url = podcast.get("feedUrl")
+
+        if not feed_url:
+            continue
+
+        feed = feedparser.parse(feed_url)
+
+        if feed.entries:
+            valid_podcasts.append(podcast)
+
+    return valid_podcasts
+
 results = search_podcasts(podcast_name)
-test_results = search_podcasts(podcast_name)
-print("TEST - number of results:", len(test_results))
+valid_podcasts = filter_valid_podcasts(results)
 
-valid_podcasts = []
-
-print("\nSearching for working podcasts...\n")
-
-for podcast in results:
-    feed_url = podcast.get("feedUrl")
-    
-    if not feed_url:
-        continue
-
-    feed = feedparser.parse(feed_url)
-    
-    if feed.entries:  # only keep if it has episodes
-        valid_podcasts.append(podcast)
 
 # Check if any valid podcasts found
 if not valid_podcasts:
