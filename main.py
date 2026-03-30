@@ -23,19 +23,23 @@ print("Podcast agent is starting...")
 podcast_name = input("Enter the podcast name: ")
 user_email = get_user_email()
 
-# STEP: Search for podcast
-search_url = "https://itunes.apple.com/search"
+def search_podcasts(podcast_name):
+    search_url = "https://itunes.apple.com/search"
 
-params = {
-    "term": podcast_name,
-    "media": "podcast",
-    "limit": 5
-}
+    params = {
+        "term": podcast_name,
+        "media": "podcast",
+        "limit": 5
+    }
 
-response = requests.get(search_url, params=params)
-data = response.json()
+    response = requests.get(search_url, params=params)
+    data = response.json()
 
-results = data.get("results", [])
+    return data.get("results", [])
+
+results = search_podcasts(podcast_name)
+test_results = search_podcasts(podcast_name)
+print("TEST - number of results:", len(test_results))
 
 valid_podcasts = []
 
