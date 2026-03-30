@@ -1,20 +1,27 @@
 from openai import OpenAI
 import feedparser
 import requests
+import smtplib
+from email.message import EmailMessage
+import os
+import re
+from html import unescape
 
 # create client
 client = OpenAI()
 
+def get_user_email():
+    while True:
+        user_email = input("Enter your email address: ").strip()
+        
+        if "@" in user_email and "." in user_email:
+            return user_email
+        else:
+            print("Invalid email. Please enter a valid email address.")
+
 print("Podcast agent is starting...")
 podcast_name = input("Enter the podcast name: ")
-while True:
-    user_email = input("Enter your email address: ")
-    
-    if "@" in user_email and "." in user_email:
-        break
-    else:
-        print("Invalid email. Please enter a valid email address.")
-
+user_email = get_user_email()
 
 # STEP: Search for podcast
 search_url = "https://itunes.apple.com/search"
@@ -128,3 +135,32 @@ ai_summary = response.output_text
 
 print("\nAI Analysis:\n")
 print(ai_summary)
+
+# STEP: Send email
+sender_email = os.getenv("SENDER_EMAIL")
+sender_password = os.getenv("SENDER_APP_PASSWORD")
+
+if not sender_email or not sender_password:
+    print("\nEmail not sent: missing sender email or app password in environment variables.")
+    exit()
+
+msg = EmailMessage()
+msg["Subject"] = f"Podcast Summary: {title}"
+msg["From"] = sender_email
+msg["To"] = user_email
+
+msg.set_content(f"""
+Podcast: {selected_podcast["collectionName"]}
+Episode: {title}
+Published: {published_date}
+
+AI Summary:
+
+{ai_summary}
+""")
+
+with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
+    smtp.login(sender_email, sender_password)
+    smtp.send_message(msg)
+
+print(f"\nEmail sent successfully to {user_email}")
