@@ -19,10 +19,6 @@ def get_user_email():
         else:
             print("Invalid email. Please enter a valid email address.")
 
-print("Podcast agent is starting...")
-podcast_name = input("Enter the podcast name: ")
-user_email = get_user_email()
-
 def search_podcasts(podcast_name):
     search_url = "https://itunes.apple.com/search"
 
@@ -36,7 +32,6 @@ def search_podcasts(podcast_name):
     data = response.json()
 
     return data.get("results", [])
-
 
 def filter_valid_podcasts(results):
     valid_podcasts = []
@@ -56,23 +51,36 @@ def filter_valid_podcasts(results):
 
     return valid_podcasts
 
+def choose_podcast(valid_podcasts):
+    print("Select a podcast:")
+    for i, podcast in enumerate(valid_podcasts):
+        print(f"{i + 1}. {podcast['collectionName']}")
+
+    while True:
+        try:
+            choice = int(input("Enter number: ")) - 1
+
+            if 0 <= choice < len(valid_podcasts):
+                return valid_podcasts[choice]
+
+            print("Please enter a valid number.")
+        except ValueError:
+            print("Please enter a number.")
+
+
+print("Podcast agent is starting...")
+podcast_name = input("Enter the podcast name: ")
+user_email = get_user_email()
+
 results = search_podcasts(podcast_name)
 valid_podcasts = filter_valid_podcasts(results)
-
 
 # Check if any valid podcasts found
 if not valid_podcasts:
     print("No valid podcasts with episodes found. Try another search.")
     exit()
 
-# Show only valid ones
-print("Select a podcast:")
-for i, podcast in enumerate(valid_podcasts):
-    print(f"{i + 1}. {podcast['collectionName']}")
-
-choice = int(input("Enter number: ")) - 1
-
-selected_podcast = valid_podcasts[choice]
+selected_podcast = choose_podcast(valid_podcasts)
 feed_url = selected_podcast.get("feedUrl")
 
 print("\nSelected:", selected_podcast["collectionName"])
