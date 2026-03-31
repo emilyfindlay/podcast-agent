@@ -67,6 +67,21 @@ def choose_podcast(valid_podcasts):
         except ValueError:
             print("Please enter a number.")
 
+def clean_html(text):
+    if not text:
+        return "No description available."
+
+    # Convert HTML entities like &amp; into normal characters
+    text = unescape(text)
+
+    # Remove HTML tags
+    text = re.sub(r"<.*?>", "", text)
+
+    # Replace multiple spaces/newlines with a single space
+    text = re.sub(r"\s+", " ", text).strip()
+
+    return text
+
 
 print("Podcast agent is starting...")
 podcast_name = input("Enter the podcast name: ")
@@ -104,7 +119,8 @@ if not feed.entries:
 latest_episode = feed.entries[0]
 
 title = latest_episode.title
-description = latest_episode.summary
+raw_description = latest_episode.get("summary", "No description available.")
+description = clean_html(raw_description)
 published_date = latest_episode.get("published", "No date found")
 
 print("\nLatest Episode:")
